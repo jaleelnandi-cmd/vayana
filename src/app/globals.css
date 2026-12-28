@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #eff4f3;
+  --card: #ffffff;
+  --ink: #13262f;
+  --muted: #51666e;
+  --line: #d3dfdd;
+  --brand: #0b6e5f;
+  --on-brand: #ffffff;
+  --sentence: #d9ecfb;
+  --read: #568073;
+  --danger: #b3372a;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0e181d;
+  --card: #17252c;
+  --ink: #e6efee;
+  --muted: #9db1b5;
+  --line: #2b3e46;
+  --brand: #44c7ab;
+  --on-brand: #06231d;
+  --sentence: #1b3e54;
+  --read: #7da295;
+  --danger: #ff9a8c;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-sentence: var(--sentence);
+  --color-read: var(--read);
+  --color-danger: var(--danger);
+  --color-marker: #ffd92e;
+  --color-on-marker: #13262f;
+  --font-sans: "Anek Malayalam Variable", system-ui, sans-serif;
+  --font-display: "Baloo Chettan 2 Variable", "Anek Malayalam Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    overscroll-behavior-y: none;
+  }
+  button,
+  [role="button"],
+  select {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+
+/* Karaoke states. Weight is faked with a stroke so words never shift as the marker moves. */
+.seg {
+  border-radius: 0.35em;
+  padding-block: 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: color 0.25s;
+}
+.seg-read,
+.w-read {
+  color: var(--read);
+}
+.seg-active {
+  background: var(--sentence);
+}
+.w-active {
+  color: #13262f;
+  background: #ffd92e;
+  -webkit-text-stroke: 0.035em #13262f;
+  box-shadow: 0 0 0 0.14em #ffd92e;
+  border-radius: 0.2em;
+  position: relative;
+}
+
+/* Home headline: the marker passes over each word, like the reader does. */
+@keyframes sweep {
+  0%,
+  18% {
+    background-color: #ffd92e;
+    color: #13262f;
+  }
+  25%,
+  100% {
+    background-color: transparent;
+    color: inherit;
+  }
+}
+.sweep {
+  border-radius: 0.2em;
+  display: inline-block;
+  line-height: 1.05;
+  padding-inline: 0.12em;
+  margin-inline: -0.12em;
+  animation: sweep 5s steps(1, end) infinite;
+}
+
+/* The board stays white in dark mode, like a real one. */
+.board {
+  --ink: #13262f;
+  --muted: #465a62;
+  --line: #d3dfdd;
+  --brand: #0b6e5f;
+  --pen: #0a4a9c;
+  color-scheme: light;
+  color: var(--ink);
+  background: #ffffff;
+}
+.pen-caret {
+  display: inline-block;
+  width: 0;
+}
+.pen-caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.12em;
+  height: 1em;
+  margin-left: 0.05em;
+  vertical-align: -0.12em;
+  background: var(--pen);
+}
+
+/* Time left to answer a maths or science cue. */
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+.cue-countdown {
+  transform-origin: left;
+  animation: drain linear forwards;
+}
+
+dialog.sheet {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 34rem;
+  max-height: 85dvh;
+}
+dialog.sheet::backdrop {
+  background: rgb(6 18 23 / 0.55);
+}
+dialog.sheet[open] {
+  animation: rise 0.22s ease-out;
+}
+@keyframes rise {
+  from {
+    transform: translateY(2.5rem);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep,
+  dialog.sheet[open] {
+    animation: none;
+  }
+}
