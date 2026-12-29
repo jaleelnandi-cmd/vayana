@@ -15,6 +15,8 @@ export interface Settings {
   mathCueTimeout: number;
   /** Listen for spoken answers. Off until the student turns the mic on. */
   mathCueVoice: boolean;
+  /** Speak Latin words and numbers with an English voice when reading Malayalam. */
+  mixedScriptVoice: boolean;
 }
 
 export const FONT_SIZES = [16, 18, 20, 23, 26, 30, 35];
@@ -31,6 +33,7 @@ const DEFAULTS: Settings = {
   mathCueMode: "ask",
   mathCueTimeout: 6,
   mathCueVoice: false,
+  mixedScriptVoice: true,
 };
 
 let current: Settings | null = null;
@@ -39,7 +42,8 @@ const listeners = new Set<() => void>();
 function read(): Settings {
   if (current) return current;
   try {
-    current = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+    const parsed = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+        current = { ...DEFAULTS, ...parsed, voice: { ...DEFAULTS.voice, ...(parsed.voice || {}) } };
   } catch {
     current = DEFAULTS;
   }
