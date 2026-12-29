@@ -5,12 +5,12 @@ import "@fontsource-variable/baloo-chettan-2/wght.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ReadMate AI: scan, listen, read along",
+  title: "PDF Vayana: scan, listen, read along",
   description:
     "Scan a textbook page or open a PDF, then hear it read aloud in English or Malayalam with every word highlighted.",
   manifest: "/manifest.json",
-  applicationName: "ReadMate AI",
-  appleWebApp: { capable: true, title: "ReadMate", statusBarStyle: "default" },
+  applicationName: "PDF Vayana",
+  appleWebApp: { capable: true, title: "PDF Vayana", statusBarStyle: "default" },
   icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
 };
 
