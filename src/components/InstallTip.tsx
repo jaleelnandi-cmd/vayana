@@ -46,7 +46,7 @@ export function InstallTip() {
     <aside aria-label="Install tip" className="relative flex gap-4 rounded-3xl bg-sentence p-5 pr-12">
       <PhonePicture />
       <div>
-        <p className="font-display text-lg font-bold leading-tight">Keep ReadMate on your home screen</p>
+        <p className="font-display text-lg font-bold leading-tight">Keep PDF Vayana on your home screen</p>
         {prompt ? (
           <Button
             tone="brand"

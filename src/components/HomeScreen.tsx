@@ -30,7 +30,7 @@ export function HomeScreen({
       <header className="flex h-16 items-center gap-2.5 md:h-20">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icons/icon.svg" alt="" className="size-9" />
-        <span className="flex-1 font-display text-xl font-bold">ReadMate AI</span>
+        <span className="flex-1 font-display text-xl font-bold">PDF Vayana</span>
         <ThemeToggle />
       </header>
       <main className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-10 md:pt-4">
