@@ -18,7 +18,7 @@ const googleCloud: TtsProvider = {
   async synthesize(text, lang, voice) {
     const names = {
       en: { female: "en-IN-Wavenet-D", male: "en-IN-Wavenet-B", soft: "en-IN-Wavenet-A" },
-      ml: { female: "ml-IN-Wavenet-A", male: "ml-IN-Wavenet-B", soft: "ml-IN-Wavenet-C" },
+      ml: { female: "ml-IN-Wavenet-A", male: "ml-IN-Wavenet-B", soft: "ml-IN-Wavenet-A" },
     };
     const escape = (s: string) =>
       s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -52,7 +52,7 @@ const edge: TtsProvider = {
   enabled: () => true,
   async synthesize(text, lang, voice) {
     const names = {
-      en: { female: "en-IN-NeerjaNeural", male: "en-IN-PrabhatNeural", soft: "en-US-AvaNeural" },
+      en: { female: "en-IN-NeerjaNeural", male: "en-IN-PrabhatNeural", soft: "en-IN-NeerjaNeural" },
       ml: { female: "ml-IN-SobhanaNeural", male: "ml-IN-MidhunNeural", soft: "ml-IN-SobhanaNeural" },
     };
     const tts = new MsEdgeTTS({ connectionTimeoutMs: 6000, synthesisTimeoutMs: TIMEOUT });
@@ -63,7 +63,7 @@ const edge: TtsProvider = {
       // Characters that are special in XML break the request, so replace them one for one.
       const { audioStream, metadataStream } = tts.toStream(
         text.replace(/[<>&]/g, " "),
-        voice === "soft" ? { rate: "-10%", pitch: "-3Hz" } : undefined,
+        voice === "soft" ? { rate: "-8%", pitch: "+2Hz" } : { rate: "-4%", pitch: "+1Hz" },
       );
       const boundaries: { text: string; at: number }[] = [];
       metadataStream?.on("error", () => {});

@@ -29,29 +29,30 @@ function pickVoiceForChunk(
   fallbackVoice: SpeechSynthesisVoice | null,
 ): { voice: SpeechSynthesisVoice | null; langTag: string } {
   const voices = speechSynthesis.getVoices();
-  const norm = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace("_", "-");
+  const norm = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace(/_/g, "-");
 
   if (lang === "ml") {
     const mlVoice =
       voices.find((v) => norm(v) === "ml-in") ||
       voices.find((v) => norm(v).startsWith("ml")) ||
       null;
-    return { voice: mlVoice ?? fallbackVoice, langTag: mlVoice?.lang ?? "ml-IN" };
+    const safeMlFallback =
+      fallbackVoice && norm(fallbackVoice).startsWith("ml") ? fallbackVoice : null;
+    return { voice: mlVoice ?? safeMlFallback, langTag: mlVoice?.lang ?? "ml-IN" };
   }
 
   const enVoice =
     voices.find((v) => norm(v) === "en-in") ||
-    voices.find((v) => norm(v) === "en-us") ||
     voices.find((v) => norm(v) === "en-gb") ||
+    voices.find((v) => norm(v) === "en-us") ||
     voices.find((v) => norm(v).startsWith("en-")) ||
-    voices.find((v) => /english/i.test(v.name)) ||
+    voices.find((v) => /english|india/i.test(v.name) && !/malayalam|hindi|tamil|telugu/i.test(v.name)) ||
     null;
 
-  // Avoid falling back to a Malayalam voice for Latin letters/words
   const safeFallback =
     fallbackVoice && !norm(fallbackVoice).startsWith("ml") ? fallbackVoice : null;
 
-  return { voice: enVoice ?? safeFallback, langTag: enVoice?.lang ?? "en-US" };
+  return { voice: enVoice ?? safeFallback, langTag: enVoice?.lang ?? "en-IN" };
 }
 
 function splitSpeechChunks(
@@ -144,16 +145,21 @@ export function createWebSpeechEngine(): SpeechEngine {
       const utterances = chunks.map((chunk, idx) => {
         const utterance = new SpeechSynthesisUtterance(chunk.text);
         const picked =
-          chunk.lang === voice.lang
-            ? {
-                voice: primaryVoice,
-                langTag: primaryVoice?.lang ?? (chunk.lang === "ml" ? "ml-IN" : "en-US"),
-              }
-            : pickVoiceForChunk(chunk.lang, primaryVoice);
+          chunk.lang === "en" && voice.lang === "ml"
+            ? pickVoiceForChunk("en", primaryVoice)
+            : chunk.lang === voice.lang
+              ? {
+                  voice: primaryVoice,
+                  langTag: (primaryVoice?.lang || (chunk.lang === "ml" ? "ml-IN" : "en-IN")).replace(/_/g, "-"),
+                }
+              : pickVoiceForChunk(chunk.lang, primaryVoice);
         if (picked.voice) utterance.voice = picked.voice;
         utterance.lang = picked.langTag;
-        utterance.rate = chunk.lang === "en" ? Math.min(effectiveRate * 1.05, 1.6) : effectiveRate;
-        utterance.pitch = voice.pitch;
+        const isSingleLetter = /^[A-Za-z]$/.test(chunk.text.trim());
+        utterance.rate = chunk.lang === "en"
+          ? Math.min(effectiveRate * (isSingleLetter ? 0.85 : 0.98), 1.5)
+          : Math.max(0.75, effectiveRate * 0.95);
+        utterance.pitch = Math.min(1.12, Math.max(1.02, (voice.pitch || 1) * 1.04));
 
         utterance.onstart = () => {
           if (!alive()) return;
